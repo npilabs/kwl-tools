@@ -1,0 +1,56 @@
+{
+  "name": "kwlineage",
+  "version": "0.1.0",
+  "description": "Client for the KWL Skill \u2014 behavioural intelligence for European consumer markets, every claim receipted. Generated from the published contract.",
+  "keywords": [
+    "kwl",
+    "market-intelligence",
+    "europe",
+    "eurostat",
+    "ecb",
+    "consumer",
+    "api-client",
+    "mcp"
+  ],
+  "homepage": "https://www.kwlineage.com/developers/",
+  "bugs": "https://github.com/npilabs/kwl-tools/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/npilabs/kwl-tools.git",
+    "directory": "client"
+  },
+  "license": "MIT",
+  "author": "KWL Intelligence Pte. Ltd.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "types": "./types/index.d.ts",
+  "bin": {
+    "kwlineage": "./bin/kwlineage.mjs"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "types/",
+    "openapi.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "check": "node scripts/sync.mjs --check && npm test",
+    "test": "node --test test/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -20,10 +20,8 @@ disagrees with them, **they are right.**
 
 | | |
 |---|---|
-| `client/` | a JavaScript client for the REST surface, for publication to npm |
-| `plugin/` | a Claude plugin bundle |
-
-Neither is built yet. Each directory's README carries the constraints it has to meet.
+| [`client/`](client/) | [`kwlineage`](https://www.npmjs.com/package/kwlineage) — a JavaScript client and CLI for the REST surface. **Built**, generated from the contract. |
+| [`plugin/`](plugin/) | a Claude plugin bundle. **Not built yet**; its README carries the constraints it has to meet. |
 
 ## What the API answers
 

@@ -1,50 +1,94 @@
-# `client/` — a JavaScript client for the KWL Skill
+# kwlineage
 
-**Not built yet.** This file is the brief.
+A client for the **KWL Skill** — behavioural intelligence for European consumer markets,
+with every claim receipted to a public source.
 
-Two faces, one package. The **library** is what gets integrated; the **CLI** is what gets
-tried, because `npx` makes a package explorable with nothing installed and no project.
+```bash
+npx kwlineage
+```
 
-## It is generated, not hand-written
+That needs no key and no account. It prints what the API answers, what it refuses, and
+what each operation takes.
 
-The REST surface is already declared machine-readably and published as
-[`openapi.json`](https://www.kwlineage.com/openapi.json), generated from the running
-service. The client's methods, parameters and types must be generated from that same
-declaration, with a check in CI that the committed output still matches it.
+## With a key
 
-A hand-written client is a second copy of the contract, and a second copy is the one that
-goes stale. Worse than a stale web page: a package ships into a lockfile and the wrong
-version keeps working.
+[Register free](https://www.kwlineage.com/register/) — a free account reads every market in
+the published edition. Your key is on your account page.
 
-## The first run must not meet a wall
+```bash
+export KWL_API_KEY=...
 
-`npx` with no key has to do something real, because a sign-up form is where a first-time
-visitor leaves.
+npx kwlineage read ie                              # a full read of one market
+npx kwlineage objects --market ie --type divergence
+npx kwlineage sectors ie --sector retail
+```
 
-The service's health endpoint and both discovery documents need no credential, and both
-contracts are public. So with no key the CLI prints **the contract**: the endpoints, their
-parameters, and what each tool answers and refuses. The menu, never the data.
+```js
+import { Kwl } from 'kwlineage';
 
-**Do not ship a demo key.** A credential in a public package gets scraped, and the rate
-limit is per account — one shared key is one allowance for the internet.
+const kwl = new Kwl();                  // reads KWL_API_KEY
+const ie  = await kwl.marketRead({ market: 'ie' });
+```
 
-## Four things it must never do
+JSON goes to stdout. Refusals and withholdings go to stderr — so a pipe keeps the data
+clean while a person at a terminal cannot miss what the answer declines to say.
 
-1. **Hold no data.** The client is a transport. It bundles no edition, caches no response
-   to disk, and reads nothing but what the API returns. Anything else is a second,
-   ungoverned copy of the intelligence, outside the publication rules that make it
-   publishable.
-2. **Never reconstruct a refused answer.** A key without the cross-market entitlement is
-   refused the synthesis. The most natural convenience anyone would write — fetch each
-   market and compare them locally — hands over the paid edition. A 403 is surfaced as a
-   403.
-3. **Never render a withholding as an empty result.** On a terminal, "nothing moved" and
-   "we decline to publish this" look identical. Where a figure is withheld, print the
-   refusal and its stated grounds in the place the figure would have gone.
-4. **Declare no hostname of its own.** Resolve the endpoint from the published contract or
-   the discovery documents. A hostname written into a client is how somebody pastes a dead
-   endpoint.
+## Two kinds of "no", and they are not the same thing
 
-## Open
+This is the distinction the client exists to hold, and the reason it is worth using rather
+than calling the endpoints yourself.
 
-- The npm scope. `kwl` and `cadence` are both already taken as unscoped names.
+| | | |
+|---|---|---|
+| **evidence withheld** | `200` | The rule ran and its evidence cannot be published. An *intelligence* outcome. It arrives as a normal answer carrying its own grounds. |
+| **access denied** | `403` | This key may not retrieve something others can. An *authorization* outcome. It arrives as a `KwlRefusal`. |
+
+A withholding must never reach you as a zero, an empty list or a flat reading — on a
+terminal those are indistinguishable from a real nil result. So `withholdings(payload)`
+walks an answer and tells you every place it declines, and the CLI prints that before the
+data:
+
+```js
+import { Kwl, withholdings } from 'kwlineage';
+
+const body = await new Kwl().movers({ market: 'ie' });
+for (const w of withholdings(body)) console.log(w.at, '—', w.detail);
+```
+
+And a refusal is never retried, never worked around, and **never reconstructed from the
+calls that do answer.** A free key refused the cross-market synthesis is not an invitation
+to fetch each market and compose it locally; that is the paid edition. The refusal is the
+answer.
+
+## It is generated from the published contract
+
+The method surface, every parameter and the base URL are read out of
+[`openapi.json`](https://www.kwlineage.com/openapi.json), which the service generates for
+itself.
+
+```bash
+npm run sync     # regenerate from the live contract
+npm run check    # fail if this package has drifted from it
+```
+
+A hand-written client is a second copy of the contract, and the second copy is the one that
+goes stale — worse than a stale web page, because a package ships into a lockfile and the
+wrong version keeps working. Nothing here declares a hostname either, so when the endpoint
+moves, `npm run sync` is the whole change.
+
+## What it does not do
+
+- **No forecasting.** The claims are descriptive: how a market behaves now. No predictive
+  claim is licensed anywhere in the product.
+- **It holds no data.** A transport and nothing else — it bundles no edition and caches
+  nothing to disk. There is no `node:fs` import in it, and the test suite asserts there
+  never is.
+- **One published edition at a time.** There is no time series to query.
+- **It honours each claim's own limits.** A governed intelligence object ships a
+  `prohibited_interpretation`: the readings it does not license, in its own words. They are
+  the reason the object is publishable at all.
+
+## Licence
+
+MIT — and that covers **this client code only**. The reports, the data and what the Skill
+returns are licensed separately: see [§8 of the terms](https://www.kwlineage.com/terms/).
