@@ -36,4 +36,6 @@ jobs:
       - run: npm install -g npm@latest
       - run: npm test
       - run: node scripts/sync.mjs --check
-      - run: npm publish --access public
+      # --provenance here rather than in publishConfig: it needs a CI provider with OIDC,
+      # so pinning it in the manifest makes every local publish impossible.
+      - run: npm publish --access public --provenance
