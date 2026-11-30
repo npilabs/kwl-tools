@@ -1,0 +1,39 @@
+name: release
+
+# Publishes to npm with provenance, authenticating by OIDC — no npm token is stored in
+# this repository or anywhere else. That is the whole reason this repo is public: an
+# attestation cannot be produced from private source.
+#
+# BEFORE THE FIRST RUN. Trusted publishing is configured per package on npmjs.com, which
+# needs the package to exist. So the FIRST publish is a deliberate manual act:
+#
+#   cd client && npm login && npm publish --access public
+#
+# then set this repository and `release.yml` as the package's trusted publisher, and every
+# release after that runs here with no credential.
+#
+# Tag a release with `git tag v0.1.1 && git push --tags`, or run it by hand.
+
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write      # the OIDC token npm exchanges for publish rights
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: client } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # Node 22 ships npm 10, which cannot do trusted publishing. 11.5.1+ can.
+      - run: npm install -g npm@latest
+      - run: npm test
+      - run: node scripts/sync.mjs --check
+      - run: npm publish --access public

@@ -1,0 +1,33 @@
+name: check
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule:
+    # Daily, because the thing most likely to break this package is a change at the other
+    # end. The contract moves when the service deploys; nothing here is notified.
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: rules and unit tests
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: client } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+
+  drift:
+    name: still matches the published contract
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: client } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # A separate job on purpose: this one reaches the live contract, so a network
+      # failure fails a clearly-named check rather than reading as a broken test suite.
+      - run: node scripts/sync.mjs --check
