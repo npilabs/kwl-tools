@@ -21,7 +21,7 @@ disagrees with them, **they are right.**
 | | |
 |---|---|
 | [`client/`](client/) | [`kwlineage`](https://www.npmjs.com/package/kwlineage) — a JavaScript client and CLI for the REST surface. **Built**, generated from the contract. |
-| [`plugin/`](plugin/) | a Claude plugin bundle. **Not built yet**; its README carries the constraints it has to meet. |
+| [`plugin/`](plugin/) | a Claude plugin bundle — teaches Claude how to use the KWL connector. **Built**, and installable with `/plugin install kwl --marketplace npilabs/kwl-tools`. |
 
 ## What the API answers
 

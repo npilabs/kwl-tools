@@ -1,33 +1,45 @@
-# `plugin/` — a Claude plugin bundle
+# `plugin/` — the KWL Claude plugin
 
-**Not built yet.** This file is the brief.
+A Claude plugin bundle that teaches Claude *how* to use the KWL connector.
 
-A connector gives Claude the KWL tools. A plugin bundle adds the skill that teaches Claude
-*when and how* to use them — which questions route to which tool, and which answers it must
-decline rather than assemble.
+| | |
+|---|---|
+| **the connector** | gives Claude the KWL tools |
+| **this bundle** | which question each tool owns, how to read a refusal, and what to do when the connector is not attached |
+
+The last of those is the one only a file can carry: a connector cannot govern a
+conversation it is absent from, and the most likely way to misreport this product is to
+answer a KWL-shaped question without having asked KWL.
 
 ## Its whole design is that it defers
 
-The connector serves its own instructions and a description per tool at handshake, and both
-move with every deploy. A file in a repository does not. **Where they differ, the connector
-wins**, and the skill says so in as many words.
+The server sends its own instructions and a description per tool at connect, and both move
+with every deploy. This file does not. **Where they differ, the connector wins** — and the
+skill says so in its first paragraph.
 
-So the bundle carries a routing table and the rules that only a file can carry — above all
-what to do when the connector is *absent*, which is the one case a connector cannot govern,
-because it is not there to be asked.
+So it carries a routing table, three traps that have misled a reader before, and the rules
+a live response cannot state for itself. It carries no figures, no counts, no hostname, no
+statement of what KWL measures, and no copy of the connector's instructions. Its last
+section lists those omissions with a reason for each, so that adding one back is
+recognisably how the file starts going wrong.
 
-## What it must not contain
+## Installing it
 
-- **No figures.** Not a percentage, not a count, not a quarter label.
-- **No statement of what KWL measures.** That is `coverage`, returned on every market read,
-  and it is current where a file is not.
-- **No hostname.** The endpoint is declared in one place and that place is not here.
-- **No copy of the connector's instructions.** A second copy is the one that goes stale.
+```
+/plugin install kwl --marketplace npilabs/kwl-tools
+```
 
-Its last section should be a list of what it deliberately omits, each with its reason, so
-that adding one back is recognisably how the file starts going wrong.
+One step on Claude Code 2.1.275 or later. Pair it with the KWL connector, which is what
+gives Claude the tools this skill routes to.
 
-## Open
+## Checking it
 
-- Publishing requires this repository to be public before the listing goes live. It is.
-- The listing name, which is a brand decision rather than an engineering one.
+```bash
+claude plugin validate plugin/
+```
+
+## Next
+
+An `evals/` suite, so the routing is tested rather than asserted — `claude plugin eval`
+runs cases against a plugin and scores them. That is the obvious next improvement and is
+not built yet.

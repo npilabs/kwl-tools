@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "kwl",
+  "version": "0.1.0",
+  "description": "Teaches Claude how to use the KWL connector: which question each tool owns, how to read a refusal, and what to do when the connector is not attached.",
+  "author": {
+    "name": "KWL Intelligence Pte. Ltd.",
+    "email": "hello@kwlineage.com"
+  },
+  "homepage": "https://www.kwlineage.com/developers/",
+  "repository": "https://github.com/npilabs/kwl-tools",
+  "license": "MIT",
+  "keywords": ["kwl", "market-intelligence", "europe", "eurostat", "ecb", "consumer"],
+  "skills": ["./skills/kwl"]
+}

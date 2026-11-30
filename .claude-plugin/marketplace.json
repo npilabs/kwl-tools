@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "kwl",
+  "description": "KWL behavioural intelligence for European consumer markets. Plugins that teach Claude how to use the KWL connector.",
+  "owner": {
+    "name": "KWL Intelligence Pte. Ltd.",
+    "email": "hello@kwlineage.com",
+    "url": "https://www.kwlineage.com/"
+  },
+  "plugins": [
+    {
+      "name": "kwl",
+      "source": "./plugin",
+      "description": "Teaches Claude how to use the KWL connector: which question each tool owns, how to read a refusal, and what to do when the connector is not attached."
+    }
+  ]
+}
